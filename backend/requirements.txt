@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+pytest
+httpx
+google-generativeai
+pywebpush>=1.14
+cryptography
+firebase-admin

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost &amp; Found Detective — Agentic Negotiation</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial;background:#f4f6fb;color:#16213e}
+a.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+a.skip-link:focus{position:static;width:auto;height:auto;padding:10px;background:#16213e;color:#fff;display:block}
+header{background:#16213e;color:#fff;padding:22px 28px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;opacity:.9}
+.wrap{max-width:1080px;margin:24px auto;padding:0 16px 40px;display:grid;gap:18px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
+h2{margin:0 0 12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{font-size:13px;font-weight:600;color:#334155;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:10px;border:1.5px solid #94a3b8;border-radius:8px;font-size:15px}
+input:focus,select:focus,textarea:focus,button:focus{outline:3px solid #1e40af;outline-offset:2px}
+button{background:#1e40af;color:#fff;border:0;padding:11px 18px;border-radius:9px;font-weight:600;cursor:pointer;margin-top:12px;font-size:15px}
+button:hover{background:#1e3a8a}
+button.secondary{background:#e2e8f0;color:#16213e}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+pre{background:#0f1b33;color:#cfe3ff;padding:14px;border-radius:10px;overflow:auto;max-height:340px;font-size:12.5px;font-family:monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e6ebf5}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#dbeafe;color:#16213e;font-size:12px;font-weight:600}
+small.note{color:#334155} .ok{color:#065f46;font-weight:700}.bad{color:#991b1b;font-weight:700}
+</style></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header><h1>🧳 Lost &amp; Found Detective</h1><p>Agentic negotiation workflow for transit/airport recovery — Matcher → Verification → Custody → Logistics → 📲 Mobile Notification · Powered by Google Gemini AI + Firebase</p></header>
+
+<main id="main-content" class="wrap">
+
+<section class="card" aria-labelledby="h-report"><h2 id="h-report">1 · Report a Lost or Found Item</h2>
+<form id="itemForm"><div class="grid">
+<div><label for="type">Type</label><select id="type" name="type"><option value="found">Found (I found it)</option><option value="lost">Lost (I lost it)</option></select></div>
+<div><label for="title">Title *</label><input id="title" name="title" required placeholder="e.g. Black Sony Headphones"></div>
+<div><label for="category">Category</label><select id="category" name="category"><option>electronics</option><option>bags</option><option>clothing</option><option>documents</option><option>other</option></select></div>
+<div><label for="color">Colour</label><input id="color" name="color"></div>
+<div><label for="terminal">Terminal / Area</label><input id="terminal" name="terminal" placeholder="T2"></div>
+<div><label for="gate">Gate</label><input id="gate" name="gate" placeholder="14"></div>
+<div><label for="location">Location</label><input id="location" name="location" placeholder="Terminal 2 Gate 14 seating"></div>
+<div><label for="reported_by">Your name</label><input id="reported_by" name="reported_by" placeholder="Your name"></div>
+<div><label for="reporter_phone">Mobile number (for “item found” SMS/WhatsApp alert)</label><input id="reporter_phone" name="reporter_phone" inputmode="tel" placeholder="+91 98765 43210"></div>
+<div><label for="reporter_email">Email (notification fallback)</label><input id="reporter_email" name="reporter_email" type="email" placeholder="you@example.com"></div>
+<div><label for="serial_last4">Secret: serial last 4 (finder only)</label><input id="serial_last4" name="serial_last4" placeholder="Last 4 characters"></div>
+<div><label for="distinguishing_features">Secret: distinguishing mark (finder only)</label><input id="distinguishing_features" name="distinguishing_features" placeholder="Mark only the owner would know"></div>
+<div><label for="location_detail">Secret: exact spot (finder only)</label><input id="location_detail" name="location_detail" placeholder="Exact place where it was found"></div>
+</div><label for="description" style="margin-top:10px">Description</label><textarea id="description" name="description" rows="2" required></textarea>
+<button type="submit">Submit to Agent System</button>
+<p><small class="note">Tip: first submit a FOUND item with the 3 “Secret” fields, then submit a matching LOST item. Secrets are hidden from public listings for security.</small></p></form></section>
+
+<section class="card" aria-labelledby="h-match"><h2 id="h-match">2 · Items &amp; Agent Matching</h2>
+<div class="row"><button class="secondary" id="listBtn">Refresh Items</button></div>
+<div id="items" aria-live="polite"></div><div id="matches" aria-live="polite"></div></section>
+
+<section class="card" aria-labelledby="h-neg"><h2 id="h-neg">3 · Open Negotiation + Verify Ownership</h2>
+<p><small class="note">Pick a lost + found pair from the matches, open a negotiation, then answer the agent’s private questions as the owner.</small></p>
+<div class="grid">
+<div><label for="lostId">Lost item ID</label><input id="lostId"></div>
+<div><label for="foundId">Found item ID</label><input id="foundId"></div>
+<div><label for="ownerName">Owner name</label><input id="ownerName" placeholder="Your name"></div>
+<div><label for="delivery">Delivery</label><select id="delivery"><option value="pickup">Pickup</option><option value="locker">Smart locker</option><option value="courier">Courier</option><option value="flight_tag">Flight tag</option></select></div></div>
+<div class="row"><button id="negBtn">Start Negotiation (Orchestrator)</button></div>
+<div id="verifyBox" aria-live="polite"></div></section>
+
+<section class="card" aria-labelledby="h-notif"><h2 id="h-notif">4 · 📲 Mobile Notifications — “Your item was found”</h2>
+<p><small class="note">When the MatcherAgent finds your item (or ownership is verified), you get a push alert on this phone and a message in the inbox below.</small></p>
+<div class="row"><button id="pushBtn" type="button">🔔 Enable mobile notifications on this phone</button><button class="secondary" id="notifRefreshBtn" type="button">Refresh inbox</button><span id="pushStatus" role="status" aria-live="polite"></span></div>
+<div id="notifInbox" aria-live="polite" style="margin-top:12px"></div>
+<p style="margin-top:10px"><small class="note">Channels: in-app inbox (always) · Web Push to this phone · Firebase Cloud Messaging for app installs · Email/SMS/WhatsApp bridge when configured. Browsers on phones: open this page in Chrome (Android) — for iPhone, add this site to Home Screen first (iOS 16.4+).</small></p></section>
+
+<section class="card" aria-labelledby="h-log"><h2 id="h-log">Agent Workflow Log</h2><pre id="log" tabindex="0" aria-label="Agent workflow log output">Agent steps will appear here…</pre></section>
+</main>
+
+<script>
+const API = (location.port==="8000") ? "" : "http://127.0.0.1:8000";
+let lastNeg=null, lastLost=null;
+const $=s=>document.querySelector(s); const log=o=>{$("#log").textContent=typeof o==="string"?o:JSON.stringify(o,null,2)};
+async function api(p,opt={}){const r=await fetch(API+p,{headers:{"Content-Type":"application/json"},...opt}); if(!r.ok) throw new Error(await r.text()); return r.json()}
+async function refresh(){const d=await api("/api/items"); let h="<table><caption class='sr-only' style='display:none'>Reported items</caption><tr><th scope='col'>Type</th><th scope='col'>Title</th><th scope='col'>Location</th><th scope='col'>ID</th><th scope='col'>Action</th></tr>";
+ for(const i of d.items){h+=`<tr><td><span class="pill">${i.type}</span></td><td>${i.title}</td><td>${i.location||""}</td><td><small>${i.id.slice(0,8)}…</small></td><td>${i.type==="lost"?"<button onclick='runMatch(\""+i.id+"\")' aria-label='Run matcher agent on this lost item'>Match</button>":""}</td></tr>`}
+ $("#items").innerHTML=h+"</table>"; return d.items}
+window.runMatch=async(id)=>{lastLost=id; $("#lostId").value=id; const r=await api(`/api/agent/match/${id}`,{method:"POST"});
+ if(r.matches[0]) $("#foundId").value=r.matches[0].found_item_id;
+ $("#matches").innerHTML="<h3>Matches · " + (r.google_ai_active?"Google Gemini AI active":"Local heuristic matching") + "</h3>"+(r.matches.map(m=>`<p>✅ ${m.found_title} — <b>${m.score}% match</b> at ${m.found_location||""}</p>`).join("")||"<p>No match yet — report a FOUND item first.</p>"); log(r)};
+$("#itemForm").onsubmit=async e=>{e.preventDefault(); const b=Object.fromEntries(new FormData(e.target)); log(await api("/api/items",{method:"POST",body:JSON.stringify(b)})); await refresh()};
+$("#listBtn").onclick=refresh;
+$("#negBtn").onclick=async()=>{lastNeg=await api("/api/negotiations",{method:"POST",body:JSON.stringify({lost_item_id:$("#lostId").value,found_item_id:$("#foundId").value,owner_name:$("#ownerName").value,delivery_preference:$("#delivery").value})});
+ log(lastNeg); const qs=lastNeg.verification_questions||[];
+ $("#verifyBox").innerHTML="<h3>Verification questions (answer as owner)</h3>"+qs.map((q,idx)=>`<label for="ans-${q.field}">${q.question}</label><input id="ans-${q.field}" data-f="${q.field}" placeholder="your answer">`).join("")+`<button id="vBtn">Submit Answers to VerificationAgent</button>`;
+ $("#vBtn").onclick=async()=>{const a={}; document.querySelectorAll("[data-f]").forEach(i=>a[i.dataset.f]=i.value);
+  const r=await api(`/api/negotiations/${lastNeg.id}/verify`,{method:"POST",body:JSON.stringify({answers:a})});
+  log(r); $("#verifyBox").insertAdjacentHTML("beforeend",`<p class="${r.status.includes("VERIFIED")?"ok":"bad"}" role="status">Status: ${r.status} (score ${r.verification_score}%)</p>`)} };
+/* ---- Mobile notifications: service worker, Web Push, inbox ---- */
+function urlB64ToUint8Array(b64){
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const s = (b64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(s), out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function showLocalNotification(title, body){
+  try{
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.showNotification(title, { body, icon: "/icon-192.png", tag: "lostfound-local" });
+    else new Notification(title, { body });
+  }catch(e){ /* inbox below still shows it */ }
+}
+async function loadInbox(){
+  try{
+    const d = await api("/api/notifications");
+    const list = d.notifications || [];
+    $("#notifInbox").innerHTML = list.length
+      ? "<ul style='margin:0;padding-left:18px'>" + list.map(n =>
+          `<li style="margin:6px 0"><b>${n.read ? "✓" : "🔔"} ${n.title}</b> — ${n.body}<br><small class="note">${n.created_at} · to: ${n.recipient_name} · channels: ${n.delivery.map(x => x.channel + ":" + x.status).join(", ")}</small></li>`).join("") + "</ul>"
+      : "<p><small class='note'>No notifications yet. When a match is found for your lost item, the alert appears here on this phone.</small></p>";
+    return list;
+  }catch(e){ return []; }
+}
+async function pollInbox(){
+  const list = await loadInbox();
+  if (window._seenNotifs === undefined) window._seenNotifs = new Set(list.map(n => n.id));
+  for (const n of list){
+    if (!window._seenNotifs.has(n.id)){
+      window._seenNotifs.add(n.id);
+      await showLocalNotification(n.title, n.body);
+    }
+  }
+}
+const _nb = $("#notifRefreshBtn"); if (_nb) _nb.onclick = pollInbox;
+setInterval(pollInbox, 5000);
+$("#pushBtn").onclick = async () => {
+  const statusEl = $("#pushStatus");
+  try{
+    if (!("serviceWorker" in navigator)) throw new Error("This browser does not support push. Open this page in Chrome on Android, or add it to Home Screen on iPhone (iOS 16.4+).");
+    const cfg = await api("/api/notifications/push-config");
+    if (!cfg.vapid_public_key) throw new Error("Push is not configured on the server yet (missing VAPID key).");
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") throw new Error("Notification permission was not granted.");
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(cfg.vapid_public_key) });
+    await api("/api/notifications/subscribe", { method: "POST", body: JSON.stringify({ name: ($("#ownerName").value || "").trim(), subscription: sub }) });
+    statusEl.textContent = "✅ This phone is subscribed — you will get 'Your item was found' push alerts.";
+    statusEl.className = "ok";
+    await reg.showNotification("🔔 Notifications enabled", { body: "You will now get a mobile alert when your item is found.", tag: "lostfound-enabled" });
+  }catch(e){
+    statusEl.textContent = "⚠️ " + e.message;
+    statusEl.className = "bad";
+  }
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+refresh().then(pollInbox).catch(e=>log("Backend not reachable yet. Start it: cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload --host 127.0.0.1 --port 8000"));
+</script></body></html>

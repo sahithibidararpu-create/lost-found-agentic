@@ -1,0 +1,8 @@
+__pycache__/
+venv/
+.env
+.pytest_cache/
+.DS_Store
+dist/
+firebase-debug.log
+.firebase/
