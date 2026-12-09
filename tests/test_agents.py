@@ -15,7 +15,7 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["GOOGLE_API_KEY"] = ""
 
 from fastapi.testclient import TestClient
-from app.main import app
+from backend.app.main import app
 
 
 def make_item(client, **overrides):
