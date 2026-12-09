@@ -5,14 +5,14 @@ plus Orchestrator. Integrates Google Gemini AI for smart matching when available
 """
 import re
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Tuple
+from datetime import UTC, datetime
+from typing import Any
 
 from backend.app.ai_engine import is_google_ai_enabled
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 def tokens(text: str) -> set:
     return set(re.findall(r"[a-z0-9]+", (text or "").lower()))
@@ -22,7 +22,7 @@ class MatcherAgent:
     name = "MatcherAgent"
     role = "Evaluates lost <-> found visual, category, location and description similarity"
 
-    def match(self, lost: Dict[str, Any], found_list: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    def match(self, lost: dict[str, Any], found_list: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         steps = []
         matches = []
         lt = tokens(f"{lost.get('title','')} {lost.get('description','')} {lost.get('category','')}")
@@ -62,7 +62,7 @@ class VerificationAgent:
     name = "VerificationAgent"
     role = "Verifies ownership via private questions (serial, marks, exact location)"
 
-    def questions(self, found: Dict[str, Any]) -> List[Dict[str, str]]:
+    def questions(self, found: dict[str, Any]) -> list[dict[str, str]]:
         qs = []
         if found.get("serial_last4"):
             qs.append({"field": "serial_last4", "question": "What are the last 4 characters of the serial number?"})
@@ -76,7 +76,7 @@ class VerificationAgent:
             qs.append({"field": "description", "question": "Provide a detailed description of the item."})
         return qs[:4]
 
-    def verify(self, found: Dict[str, Any], answers: Dict[str, str]) -> Tuple[bool, float, Dict[str, Any]]:
+    def verify(self, found: dict[str, Any], answers: dict[str, str]) -> tuple[bool, float, dict[str, Any]]:
         qs = self.questions(found)
         correct = 0
         details = []
@@ -88,9 +88,7 @@ class VerificationAgent:
 
             ok = False
             if expected and given:
-                if expected == given or expected in given or given in expected:
-                    ok = True
-                elif len(tokens(expected) & tokens(given)) >= 1:
+                if expected == given or expected in given or given in expected or len(tokens(expected) & tokens(given)) >= 1:
                     ok = True
 
             if ok:
@@ -116,7 +114,7 @@ class CustodyAgent:
     name = "CustodyAgent"
     role = "Builds verifiable custody log (Finder -> Staff/Vault -> Owner)"
 
-    def build(self, found: Dict[str, Any], owner_name: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    def build(self, found: dict[str, Any], owner_name: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         chain = [
             {"step": 1, "holder": found.get("reported_by") or "Anonymous Finder", "role": "Finder", "location": found.get("location") or "Airport", "timestamp": found.get("created_at") or now()},
             {"step": 2, "holder": "Airport Central Lost & Found", "role": "Custody Vault Staff", "location": found.get("terminal") or "Main Terminal Vault", "timestamp": now()},
@@ -136,7 +134,7 @@ class LogisticsAgent:
     name = "LogisticsAgent"
     role = "Computes optimal delivery method based on urgency and location"
 
-    def options(self, found: Dict[str, Any], preference: str = "pickup") -> Tuple[List[Dict[str, Any]], Dict[str, Any], Dict[str, Any]]:
+    def options(self, found: dict[str, Any], preference: str = "pickup") -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
         opts = [
             {"id": "pickup", "name": "Airport Lost & Found Vault Pickup", "eta": "Immediate", "cost": "₹0", "badge": "Free"},
             {"id": "locker", "name": "24/7 Airport Smart Locker Code", "eta": "Within 1 hr", "cost": "₹199", "badge": "Popular"},
@@ -156,7 +154,7 @@ class Orchestrator:
     """Agentic Orchestrator managing multi-agent state machine."""
     name = "NegotiationOrchestrator"
 
-    def create(self, lost: Dict[str, Any], found: Dict[str, Any], owner_name: str, delivery_preference: str) -> Dict[str, Any]:
+    def create(self, lost: dict[str, Any], found: dict[str, Any], owner_name: str, delivery_preference: str) -> dict[str, Any]:
         neg_id = str(uuid.uuid4())
 
         _, custody_step = CustodyAgent().build(found, owner_name)

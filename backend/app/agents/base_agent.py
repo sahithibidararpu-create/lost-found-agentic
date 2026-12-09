@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
@@ -17,7 +17,7 @@ from backend.app.core.config import settings
 class BaseAgent(ABC):
     """Base class for all negotiation agents."""
 
-    def __init__(self, role: AgentRole, config: Dict[str, Any] = None):
+    def __init__(self, role: AgentRole, config: dict[str, Any] = None):
         self.role = role
         self.config = config or {}
         self.llm = ChatOpenAI(
@@ -29,12 +29,10 @@ class BaseAgent(ABC):
     @abstractmethod
     def get_system_prompt(self) -> str:
         """Return the system prompt for this agent."""
-        pass
 
     @abstractmethod
-    def get_capabilities(self) -> List[str]:
+    def get_capabilities(self) -> list[str]:
         """Return list of capabilities this agent has."""
-        pass
 
     async def process_message(self, state: NegotiationState, message: AgentMessage) -> NegotiationState:
         """Process an incoming message and return updated state."""
@@ -105,9 +103,9 @@ class BaseAgent(ABC):
         self,
         to_agent: AgentRole,
         msg_type: MessageType,
-        payload: Dict[str, Any],
+        payload: dict[str, Any],
         negotiation_id: str,
-        in_reply_to: Optional[str] = None,
+        in_reply_to: str | None = None,
     ) -> AgentMessage:
         """Helper to create a message."""
         return AgentMessage(
@@ -120,7 +118,7 @@ class BaseAgent(ABC):
             in_reply_to=in_reply_to,
         )
 
-    async def evaluate_with_llm(self, prompt: str, context: Dict[str, Any]) -> Dict[str, Any]:
+    async def evaluate_with_llm(self, prompt: str, context: dict[str, Any]) -> dict[str, Any]:
         """Evaluate a decision using LLM with structured output."""
         messages = [
             SystemMessage(content=self.get_system_prompt()),
@@ -130,11 +128,11 @@ class BaseAgent(ABC):
         # Parse response - in production use structured output
         return {"reasoning": response.content, "decision": "pending"}
 
-    def get_agent_state(self, state: NegotiationState) -> Dict[str, Any]:
+    def get_agent_state(self, state: NegotiationState) -> dict[str, Any]:
         """Get this agent's internal state."""
         return state["agent_states"].get(self.role.value, {})
 
-    def set_agent_state(self, state: NegotiationState, agent_state: Dict[str, Any]) -> NegotiationState:
+    def set_agent_state(self, state: NegotiationState, agent_state: dict[str, Any]) -> NegotiationState:
         """Set this agent's internal state."""
         state["agent_states"][self.role.value] = agent_state
         return state

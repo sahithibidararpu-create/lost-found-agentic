@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import Enum
-from typing import Any, Dict, List, Optional, TypedDict
+from typing import Any, TypedDict
 
 from pydantic import BaseModel, Field
 
@@ -41,17 +41,17 @@ class AgentMessage(BaseModel):
     from_agent: AgentRole
     to_agent: AgentRole
     type: MessageType
-    payload: Dict[str, Any]
+    payload: dict[str, Any]
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     negotiation_id: str
-    in_reply_to: Optional[str] = None
+    in_reply_to: str | None = None
 
 
 class OwnershipProof(BaseModel):
     method: str  # "zk_proof", "description", "serial", "receipt", "biometric"
-    proof_data: Dict[str, Any]
+    proof_data: dict[str, Any]
     verified: bool = False
-    verified_at: Optional[datetime] = None
+    verified_at: datetime | None = None
 
 
 class CustodyTerms(BaseModel):
@@ -63,7 +63,7 @@ class CustodyTerms(BaseModel):
     liability_accepted_from: bool
     liability_accepted_to: bool
     insured: bool
-    insurance_value: Optional[float] = None
+    insurance_value: float | None = None
     customs_declared: bool = False
     dpa_signed: bool = False
 
@@ -74,10 +74,10 @@ class LogisticsOption(BaseModel):
     service_type: str
     estimated_hours: int
     cost: float
-    max_insurance: Optional[float] = None
+    max_insurance: float | None = None
     supports_tracking: bool = True
     supports_international: bool = False
-    requirements: Dict[str, Any] = {}
+    requirements: dict[str, Any] = {}
 
 
 class LogisticsTerms(BaseModel):
@@ -86,9 +86,9 @@ class LogisticsTerms(BaseModel):
     delivery_location: str
     pickup_time: datetime
     estimated_delivery: datetime
-    tracking_number: Optional[str] = None
-    insurance_value: Optional[float] = None
-    customs_documents: List[str] = []
+    tracking_number: str | None = None
+    insurance_value: float | None = None
+    customs_documents: list[str] = []
 
 
 class NegotiationState(TypedDict):
@@ -97,54 +97,54 @@ class NegotiationState(TypedDict):
     item_id: str
     owner_id: str
     finder_id: str
-    staff_id: Optional[str]
+    staff_id: str | None
 
     # Current phase
     phase: NegotiationPhase
 
     # Item context
-    item: Dict[str, Any]
+    item: dict[str, Any]
     item_value_usd: float
     item_in_secure_area: bool
     item_crosses_border: bool
     item_contains_pii: bool
 
     # Ownership verification
-    ownership_proof: Optional[OwnershipProof]
-    verification_method: Optional[str]
+    ownership_proof: OwnershipProof | None
+    verification_method: str | None
     verification_completed: bool
 
     # Custody negotiation
-    custody_chain: List[Dict[str, Any]]
-    proposed_custody_terms: Optional[CustodyTerms]
+    custody_chain: list[dict[str, Any]]
+    proposed_custody_terms: CustodyTerms | None
     custody_agreed: bool
-    custody_agreed_at: Optional[datetime]
+    custody_agreed_at: datetime | None
 
     # Logistics negotiation
-    available_logistics: List[LogisticsOption]
-    selected_logistics: Optional[LogisticsOption]
-    logistics_terms: Optional[LogisticsTerms]
+    available_logistics: list[LogisticsOption]
+    selected_logistics: LogisticsOption | None
+    logistics_terms: LogisticsTerms | None
     logistics_agreed: bool
-    logistics_agreed_at: Optional[datetime]
+    logistics_agreed_at: datetime | None
 
     # Owner consent
-    owner_consent: Optional[Dict[str, Any]]
+    owner_consent: dict[str, Any] | None
 
     # Messages
-    messages: List[AgentMessage]
-    pending_messages: List[AgentMessage]
+    messages: list[AgentMessage]
+    pending_messages: list[AgentMessage]
 
     # Policy evaluation
-    policy_decision: Optional[Dict[str, Any]]
+    policy_decision: dict[str, Any] | None
     requires_escalation: bool
-    escalation_reason: Optional[str]
+    escalation_reason: str | None
 
     # Completion
-    completed_at: Optional[datetime]
-    failure_reason: Optional[str]
+    completed_at: datetime | None
+    failure_reason: str | None
 
     # Agent internal state
-    agent_states: Dict[str, Dict[str, Any]]
+    agent_states: dict[str, dict[str, Any]]
 
     # Metadata
     created_at: datetime
@@ -154,6 +154,6 @@ class NegotiationState(TypedDict):
 
 class AgentConfig(BaseModel):
     role: AgentRole
-    capabilities: List[str]
-    policy_constraints: Dict[str, Any]
-    llm_config: Dict[str, Any] = {}
+    capabilities: list[str]
+    policy_constraints: dict[str, Any]
+    llm_config: dict[str, Any] = {}

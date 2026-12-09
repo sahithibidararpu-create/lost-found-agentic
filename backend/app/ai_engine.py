@@ -6,7 +6,6 @@ when offline or when GEMINI_API_KEY is not configured.
 """
 import logging
 import os
-from typing import Optional
 
 logger = logging.getLogger("ai_engine")
 
@@ -25,7 +24,7 @@ if GEMINI_KEY:
 def is_google_ai_enabled() -> bool:
     return gemini_model is not None
 
-async def ai_semantic_match_score(lost_desc: str, found_desc: str) -> Optional[float]:
+async def ai_semantic_match_score(lost_desc: str, found_desc: str) -> float | None:
     """Uses Google Gemini AI to evaluate semantic match probability between 0 and 100."""
     if not gemini_model:
         return None

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -15,17 +15,17 @@ from backend.app.agents.state import (
 
 
 class OwnershipVerificationRequest(BaseModel):
-    item_serial: Optional[str] = None
-    purchase_date: Optional[str] = None
-    receipt_url: Optional[str] = None
-    known_distinguishing_features: Optional[str] = None
+    item_serial: str | None = None
+    purchase_date: str | None = None
+    receipt_url: str | None = None
+    known_distinguishing_features: str | None = None
 
 
 class LogisticsPreference(BaseModel):
     delivery_method: str  # "direct", "courier", "locker", "mail"
     preferred_location: str
-    deadline_hours: Optional[int] = None
-    max_cost: Optional[float] = None
+    deadline_hours: int | None = None
+    max_cost: float | None = None
 
 
 class OwnerAgent(BaseAgent):
@@ -57,7 +57,7 @@ class OwnerAgent(BaseAgent):
         High-value items require insured, tracked delivery.
         """
 
-    def get_capabilities(self) -> List[str]:
+    def get_capabilities(self) -> list[str]:
         return [
             "provide_ownership_proof",
             "evaluate_custody_proposal",
@@ -200,7 +200,7 @@ class OwnerAgent(BaseAgent):
 
         return state
 
-    async def provide_ownership_proof(self, state: NegotiationState, proof_data: Dict[str, Any]) -> NegotiationState:
+    async def provide_ownership_proof(self, state: NegotiationState, proof_data: dict[str, Any]) -> NegotiationState:
         """Provide ownership proof to finder/staff."""
         proof = OwnershipProof(
             method=proof_data.get("method", "description"),
@@ -246,7 +246,7 @@ class OwnerAgent(BaseAgent):
 
         return state
 
-    def create_ownership_verification_request(self) -> Dict[str, Any]:
+    def create_ownership_verification_request(self) -> dict[str, Any]:
         """Create ownership verification request."""
         return {
             "type": "ownership_verification",

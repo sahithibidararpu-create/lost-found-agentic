@@ -30,7 +30,7 @@ import os
 import smtplib
 import uuid
 from email.message import EmailMessage
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 logger = logging.getLogger("notifications")
 
@@ -38,9 +38,9 @@ logger = logging.getLogger("notifications")
 # In-memory stores (same pattern as ITEMS / NEGOTIATIONS in main.py).
 # Swap for a database + Redis pub/sub in production.
 # --------------------------------------------------------------------------
-NOTIFICATIONS: List[Dict[str, Any]] = []
-PUSH_SUBSCRIPTIONS: Dict[str, Dict[str, Any]] = {}   # endpoint -> {name, subscription}
-DEVICE_TOKENS: Dict[str, Dict[str, Any]] = {}        # fcm token -> {name, platform}
+NOTIFICATIONS: list[dict[str, Any]] = []
+PUSH_SUBSCRIPTIONS: dict[str, dict[str, Any]] = {}   # endpoint -> {name, subscription}
+DEVICE_TOKENS: dict[str, dict[str, Any]] = {}        # fcm token -> {name, platform}
 
 # --------------------------------------------------------------------------
 # VAPID keys for Web Push
@@ -126,7 +126,7 @@ def email_enabled() -> bool:
     return bool(os.getenv("SMTP_HOST", "").strip())
 
 
-def push_config() -> Dict[str, Any]:
+def push_config() -> dict[str, Any]:
     return {
         "web_push_enabled": bool(_VAPID_PRIVATE_KEY),
         "vapid_public_key": VAPID_PUBLIC_KEY,
@@ -139,11 +139,11 @@ def push_config() -> Dict[str, Any]:
 # --------------------------------------------------------------------------
 # Channel senders -- each returns (status, detail) and never raises.
 # --------------------------------------------------------------------------
-def _norm(name: Optional[str]) -> str:
+def _norm(name: str | None) -> str:
     return (name or "").strip().lower()
 
 
-def _targets(recipient_name: str, registry: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _targets(recipient_name: str, registry: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """Subscriptions/devices belonging to this recipient.
     Registrations without a name are treated as this-device demo targets.
     NOTE: in production, recipient identity comes from auth, not a typed name."""
@@ -154,7 +154,7 @@ def _targets(recipient_name: str, registry: Dict[str, Dict[str, Any]]) -> List[D
     return [v for v in registry.values() if not _norm(v.get("name"))]
 
 
-def _send_web_push(recipient_name: str, title: str, body: str, data: Dict[str, Any]) -> Dict[str, Any]:
+def _send_web_push(recipient_name: str, title: str, body: str, data: dict[str, Any]) -> dict[str, Any]:
     if not _VAPID_PRIVATE_KEY:
         return {"channel": "web_push", "status": "disabled", "detail": "VAPID keys not configured"}
     targets = _targets(recipient_name, PUSH_SUBSCRIPTIONS)
@@ -182,7 +182,7 @@ def _send_web_push(recipient_name: str, title: str, body: str, data: Dict[str, A
         return {"channel": "web_push", "status": "failed", "detail": str(exc)[:200]}
 
 
-def _send_fcm(recipient_name: str, title: str, body: str, data: Dict[str, Any]) -> Dict[str, Any]:
+def _send_fcm(recipient_name: str, title: str, body: str, data: dict[str, Any]) -> dict[str, Any]:
     targets = _targets(recipient_name, DEVICE_TOKENS)
     if not targets:
         return {"channel": "fcm", "status": "queued", "detail": "No registered app device token yet"}
@@ -211,7 +211,7 @@ def _send_fcm(recipient_name: str, title: str, body: str, data: Dict[str, Any]) 
         return {"channel": "fcm", "status": "failed", "detail": str(exc)[:200]}
 
 
-def _send_email(address: str, title: str, body: str) -> Dict[str, Any]:
+def _send_email(address: str, title: str, body: str) -> dict[str, Any]:
     if not email_enabled():
         return {"channel": "email", "status": "disabled", "detail": "SMTP_HOST not configured"}
     if not address:
@@ -236,7 +236,7 @@ def _send_email(address: str, title: str, body: str) -> Dict[str, Any]:
         return {"channel": "email", "status": "failed", "detail": str(exc)[:200]}
 
 
-def _send_webhook(event: Dict[str, Any]) -> Dict[str, Any]:
+def _send_webhook(event: dict[str, Any]) -> dict[str, Any]:
     url = os.getenv("NOTIFICATION_WEBHOOK_URL", "").strip()
     if not url:
         return {"channel": "webhook", "status": "disabled", "detail": "NOTIFICATION_WEBHOOK_URL not set"}
@@ -259,14 +259,14 @@ def notify(
     body: str,
     *,
     email: str = "",
-    context: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Record a notification in the inbox and fan out to every mobile channel.
     Never includes verification secrets -- only safe, public item info."""
     from backend.app.agents import now  # local import: agents is imported by main first
 
     data = dict(context or {})
-    record: Dict[str, Any] = {
+    record: dict[str, Any] = {
         "id": str(uuid.uuid4()),
         "recipient_name": recipient_name or "Owner",
         "type": event_type,
@@ -289,7 +289,7 @@ def notify(
     return record
 
 
-def notify_once(dedupe_key: str, *args, **kwargs) -> Optional[Dict[str, Any]]:
+def notify_once(dedupe_key: str, *args, **kwargs) -> dict[str, Any] | None:
     """Send only the first time per dedupe key (e.g. re-clicking Match in the
     UI must not spam the owner's phone). Returns None if already sent."""
     for existing in NOTIFICATIONS:

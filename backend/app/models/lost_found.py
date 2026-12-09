@@ -1,6 +1,6 @@
 from datetime import datetime
 from enum import Enum as PyEnum
-from typing import List, Optional
+from typing import Optional
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
@@ -87,39 +87,39 @@ class Item(Base, UUIDMixin, TimestampMixin):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[ItemCategory] = mapped_column(Enum(ItemCategory), nullable=False)
-    brand: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    model: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    serial_number: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
-    color: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    distinguishing_features: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    brand: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    model: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    serial_number: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    color: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    distinguishing_features: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Images
-    image_urls: Mapped[List[str]] = mapped_column(ARRAY(String), default=[])
-    image_embeddings: Mapped[List[List[float]]] = mapped_column(ARRAY(Vector(384)), default=[])
+    image_urls: Mapped[list[str]] = mapped_column(ARRAY(String), default=[])
+    image_embeddings: Mapped[list[list[float]]] = mapped_column(ARRAY(Vector(384)), default=[])
 
     # Status & Location
     status: Mapped[ItemStatus] = mapped_column(Enum(ItemStatus), default=ItemStatus.REPORTED_LOST, index=True)
-    location_found: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    location_found_detail: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    terminal: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    gate: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    location_found: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    location_found_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    terminal: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    gate: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     # Timestamps
-    date_lost: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    date_found: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    date_lost: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    date_found: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Relationships
-    owner_id: Mapped[Optional[str]] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
-    finder_id: Mapped[Optional[str]] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
+    owner_id: Mapped[str | None] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
+    finder_id: Mapped[str | None] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
 
     owner: Mapped[Optional["User"]] = relationship("User", foreign_keys=[owner_id], back_populates="owned_items")
     finder: Mapped[Optional["User"]] = relationship("User", foreign_keys=[finder_id], back_populates="found_items")
 
-    custody_chain: Mapped[List["CustodyRecord"]] = relationship("CustodyRecord", back_populates="item", order_by="CustodyRecord.timestamp")
-    negotiations: Mapped[List["Negotiation"]] = relationship("Negotiation", back_populates="item")
-    matches: Mapped[List["ItemMatch"]] = relationship("ItemMatch", back_populates="item", foreign_keys="ItemMatch.item_id")
+    custody_chain: Mapped[list["CustodyRecord"]] = relationship("CustodyRecord", back_populates="item", order_by="CustodyRecord.timestamp")
+    negotiations: Mapped[list["Negotiation"]] = relationship("Negotiation", back_populates="item")
+    matches: Mapped[list["ItemMatch"]] = relationship("ItemMatch", back_populates="item", foreign_keys="ItemMatch.item_id")
 
     __table_args__ = (
         Index("ix_items_status_category", "status", "category"),
@@ -133,20 +133,20 @@ class User(Base, UUIDMixin, TimestampMixin):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
     full_name: Mapped[str] = mapped_column(String(255), nullable=False)
-    phone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
     role: Mapped[str] = mapped_column(String(50), default="traveler")  # traveler, staff, admin
-    organization: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # airline, airport, TSA, etc.
-    did: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)  # DID for VC
-    public_key: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # For ZK proofs
+    organization: Mapped[str | None] = mapped_column(String(100), nullable=True)  # airline, airport, TSA, etc.
+    did: Mapped[str | None] = mapped_column(String(255), nullable=True)  # DID for VC
+    public_key: Mapped[str | None] = mapped_column(Text, nullable=True)  # For ZK proofs
     reputation_score: Mapped[int] = mapped_column(Integer, default=0)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    owned_items: Mapped[List[Item]] = relationship("Item", foreign_keys="Item.owner_id", back_populates="owner")
-    found_items: Mapped[List[Item]] = relationship("Item", foreign_keys="Item.finder_id", back_populates="finder")
-    custody_records: Mapped[List["CustodyRecord"]] = relationship("CustodyRecord", back_populates="holder")
-    negotiations_as_owner: Mapped[List["Negotiation"]] = relationship("Negotiation", foreign_keys="Negotiation.owner_id", back_populates="owner")
-    negotiations_as_finder: Mapped[List["Negotiation"]] = relationship("Negotiation", foreign_keys="Negotiation.finder_id", back_populates="finder")
+    owned_items: Mapped[list[Item]] = relationship("Item", foreign_keys="Item.owner_id", back_populates="owner")
+    found_items: Mapped[list[Item]] = relationship("Item", foreign_keys="Item.finder_id", back_populates="finder")
+    custody_records: Mapped[list["CustodyRecord"]] = relationship("CustodyRecord", back_populates="holder")
+    negotiations_as_owner: Mapped[list["Negotiation"]] = relationship("Negotiation", foreign_keys="Negotiation.owner_id", back_populates="owner")
+    negotiations_as_finder: Mapped[list["Negotiation"]] = relationship("Negotiation", foreign_keys="Negotiation.finder_id", back_populates="finder")
 
 
 class CustodyRecord(Base, UUIDMixin, TimestampMixin):
@@ -157,23 +157,23 @@ class CustodyRecord(Base, UUIDMixin, TimestampMixin):
     holder_type: Mapped[CustodyHolderType] = mapped_column(Enum(CustodyHolderType), nullable=False)
 
     # Cryptographic proof
-    credential_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)  # VC ID
-    credential_proof: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # ZK proof / signature
-    previous_record_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)  # Chain link
+    credential_id: Mapped[str | None] = mapped_column(String(255), nullable=True)  # VC ID
+    credential_proof: Mapped[str | None] = mapped_column(Text, nullable=True)  # ZK proof / signature
+    previous_record_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)  # Chain link
 
     # Location & Context
-    location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    terminal: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    gate: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    location: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    terminal: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    gate: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Verification
-    verified_by: Mapped[Optional[str]] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
-    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    verified_by: Mapped[str | None] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     item: Mapped[Item] = relationship("Item", back_populates="custody_chain")
     holder: Mapped[User] = relationship("User", foreign_keys=[holder_id], back_populates="custody_records")
-    verifier: Mapped[Optional[User]] = relationship("User", foreign_keys=[verified_by])
+    verifier: Mapped[User | None] = relationship("User", foreign_keys=[verified_by])
 
     __table_args__ = (
         Index("ix_custody_item_holder", "item_id", "holder_id"),
@@ -195,8 +195,8 @@ class ItemMatch(Base, UUIDMixin, TimestampMixin):
 
     # Status
     status: Mapped[str] = mapped_column(String(50), default="pending")  # pending, verified, rejected
-    verified_by: Mapped[Optional[str]] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
-    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    verified_by: Mapped[str | None] = mapped_column(PG_UUID(as_uuid=False), ForeignKey("users.id"), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     item: Mapped[Item] = relationship("Item", foreign_keys=[item_id], back_populates="matches")
     matched_item: Mapped[Item] = relationship("Item", foreign_keys=[matched_item_id])
@@ -216,25 +216,25 @@ class Negotiation(Base, UUIDMixin, TimestampMixin):
     status: Mapped[NegotiationStatus] = mapped_column(Enum(NegotiationStatus), default=NegotiationStatus.INITIATED, index=True)
 
     # Ownership Verification
-    verification_method: Mapped[Optional[VerificationMethod]] = mapped_column(Enum(VerificationMethod), nullable=True)
-    verification_proof: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # ZK proof, etc.
-    verification_completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    verification_method: Mapped[VerificationMethod | None] = mapped_column(Enum(VerificationMethod), nullable=True)
+    verification_proof: Mapped[str | None] = mapped_column(Text, nullable=True)  # ZK proof, etc.
+    verification_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Custody Agreement
-    custody_terms: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # JSON terms
-    custody_agreed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    custody_terms: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # JSON terms
+    custody_agreed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Logistics
-    logistics_option_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    logistics_terms: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-    logistics_agreed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    logistics_option_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    logistics_terms: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    logistics_agreed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Completion
-    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    failure_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    failure_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Agent state (for resumability)
-    agent_state: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    agent_state: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
     item: Mapped[Item] = relationship("Item", back_populates="negotiations")
     owner: Mapped[User] = relationship("User", foreign_keys=[owner_id], back_populates="negotiations_as_owner")
@@ -254,7 +254,7 @@ class VerificationCredential(Base, UUIDMixin, TimestampMixin):
     credential_proof: Mapped[str] = mapped_column(Text, nullable=False)  # VC proof/signature
     issuer_did: Mapped[str] = mapped_column(String(255), nullable=False)
     subject_did: Mapped[str] = mapped_column(String(255), nullable=False)
-    expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
 
     user: Mapped[User] = relationship("User")
@@ -269,16 +269,16 @@ class LogisticsOption(Base, UUIDMixin, TimestampMixin):
 
     # Capabilities
     max_weight_kg: Mapped[float] = mapped_column(Float, nullable=True)
-    max_dimensions_cm: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)  # {l,w,h}
+    max_dimensions_cm: Mapped[dict | None] = mapped_column(JSON, nullable=True)  # {l,w,h}
     supports_international: Mapped[bool] = mapped_column(Boolean, default=False)
     supports_secure: Mapped[bool] = mapped_column(Boolean, default=False)
     supports_tracking: Mapped[bool] = mapped_column(Boolean, default=True)
     supports_insurance: Mapped[bool] = mapped_column(Boolean, default=False)
-    max_insurance_value: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    max_insurance_value: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     # Coverage
-    origin_airports: Mapped[List[str]] = mapped_column(ARRAY(String), default=[])
-    destination_countries: Mapped[List[str]] = mapped_column(ARRAY(String), default=[])
+    origin_airports: Mapped[list[str]] = mapped_column(ARRAY(String), default=[])
+    destination_countries: Mapped[list[str]] = mapped_column(ARRAY(String), default=[])
 
     # Pricing
     base_price: Mapped[float] = mapped_column(Float, nullable=False)
@@ -291,5 +291,5 @@ class LogisticsOption(Base, UUIDMixin, TimestampMixin):
 
     # Status
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    api_endpoint: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    api_credentials: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+    api_endpoint: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    api_credentials: Mapped[dict | None] = mapped_column(JSON, nullable=True)

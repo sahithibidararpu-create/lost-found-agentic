@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, status
@@ -20,11 +20,11 @@ from backend.app.ai_engine import is_google_ai_enabled
 app = FastAPI(title="Lost & Found Detective", version="2.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-ITEMS: Dict[str, Dict[str, Any]] = {}
-NEGOTIATIONS: Dict[str, Dict[str, Any]] = {}
+ITEMS: dict[str, dict[str, Any]] = {}
+NEGOTIATIONS: dict[str, dict[str, Any]] = {}
 SECRET_FIELDS = {"serial_last4", "distinguishing_features", "location_detail"}
 
-def sanitize(item: Dict[str, Any]) -> Dict[str, Any]:
+def sanitize(item: dict[str, Any]) -> dict[str, Any]:
     clean = dict(item)
     for f in SECRET_FIELDS:
         if f in clean:
@@ -36,25 +36,25 @@ class ItemIn(BaseModel):
     title: str
     description: str
     category: str = "other"
-    color: Optional[str] = ""
-    brand: Optional[str] = ""
-    location: Optional[str] = ""
-    terminal: Optional[str] = ""
-    gate: Optional[str] = ""
-    reported_by: Optional[str] = ""
-    reporter_phone: Optional[str] = ""   # mobile number for SMS/WhatsApp bridge
-    reporter_email: Optional[str] = ""   # email fallback for notifications
-    serial_last4: Optional[str] = ""
-    distinguishing_features: Optional[str] = ""
-    location_detail: Optional[str] = ""
-    image_url: Optional[str] = ""
+    color: str | None = ""
+    brand: str | None = ""
+    location: str | None = ""
+    terminal: str | None = ""
+    gate: str | None = ""
+    reported_by: str | None = ""
+    reporter_phone: str | None = ""   # mobile number for SMS/WhatsApp bridge
+    reporter_email: str | None = ""   # email fallback for notifications
+    serial_last4: str | None = ""
+    distinguishing_features: str | None = ""
+    location_detail: str | None = ""
+    image_url: str | None = ""
 
 class VerifyIn(BaseModel):
-    answers: Dict[str, str]
+    answers: dict[str, str]
 
 class PushSubscribeIn(BaseModel):
     name: str = ""
-    subscription: Dict[str, Any]
+    subscription: dict[str, Any]
 
 class DeviceTokenIn(BaseModel):
     name: str = ""
@@ -97,7 +97,7 @@ def create_item(item: ItemIn):
     return sanitize(data)
 
 @app.get("/api/items")
-def list_items(type: Optional[str] = None):
+def list_items(type: str | None = None):
     res = list(ITEMS.values())
     if type:
         res = [i for i in res if i["type"] == type]
@@ -241,7 +241,7 @@ def register_device_token(body: DeviceTokenIn):
 
 
 @app.get("/api/notifications")
-def list_notifications(recipient: Optional[str] = None, unread_only: bool = False):
+def list_notifications(recipient: str | None = None, unread_only: bool = False):
     res = list(notif.NOTIFICATIONS)
     if recipient:
         r = recipient.strip().lower()
