@@ -6,9 +6,10 @@ plus Orchestrator. Integrates Google Gemini AI for smart matching when available
 import re
 import uuid
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Tuple, Optional
+from typing import Any, Dict, List, Tuple
 
-from backend.app.ai_engine import is_google_ai_enabled, ai_semantic_match_score
+from backend.app.ai_engine import is_google_ai_enabled
+
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()

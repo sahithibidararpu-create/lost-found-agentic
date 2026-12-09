@@ -4,9 +4,9 @@ Integrates Google Gemini AI for semantic matching and intelligent
 verification question generation, with fallback to local rule engines
 when offline or when GEMINI_API_KEY is not configured.
 """
-import os
 import logging
-from typing import List, Dict, Any, Optional
+import os
+from typing import Optional
 
 logger = logging.getLogger("ai_engine")
 

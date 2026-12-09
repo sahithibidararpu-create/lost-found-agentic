@@ -1,12 +1,15 @@
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List, Optional
-from langgraph.graph import StateGraph, END
-from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
+from typing import Any, Dict, List, Optional
+
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
 from backend.app.agents.state import (
-    NegotiationState, AgentRole, AgentMessage, MessageType,
-    NegotiationPhase, OwnershipProof, CustodyTerms, LogisticsTerms
+    AgentMessage,
+    AgentRole,
+    MessageType,
+    NegotiationPhase,
+    NegotiationState,
 )
 from backend.app.core.config import settings
 

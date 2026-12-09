@@ -1,7 +1,7 @@
 """Pytest configuration and fixtures."""
-import os
 import sys
 from pathlib import Path
+
 import pytest
 
 # Add backend to path so 'app' is importable
@@ -9,8 +9,9 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
 from fastapi.testclient import TestClient
-from backend.app.main import app, ITEMS, NEGOTIATIONS
+
 from backend.app import notifications as _notif
+from backend.app.main import ITEMS, NEGOTIATIONS, app
 
 
 @pytest.fixture
