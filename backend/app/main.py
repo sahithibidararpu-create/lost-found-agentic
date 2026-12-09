@@ -7,11 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
-from app.agents import (
+from backend.app.agents import (
     MatcherAgent, VerificationAgent, CustodyAgent, LogisticsAgent, Orchestrator, now
 )
-from app.ai_engine import is_google_ai_enabled
-from app import notifications as notif
+from backend.app.ai_engine import is_google_ai_enabled
+from backend.app import notifications as notif
 
 app = FastAPI(title="Lost & Found Detective", version="2.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])

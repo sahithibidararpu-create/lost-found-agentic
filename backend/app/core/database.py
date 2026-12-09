@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
-from app.core.config import settings
-from app.models.base import Base
+from backend.app.core.config import settings
+from backend.app.models.base import Base
 
 
 engine = create_async_engine(

@@ -263,7 +263,7 @@ def notify(
 ) -> Dict[str, Any]:
     """Record a notification in the inbox and fan out to every mobile channel.
     Never includes verification secrets -- only safe, public item info."""
-    from app.agents import now  # local import: agents is imported by main first
+    from backend.app.agents import now  # local import: agents is imported by main first
 
     data = dict(context or {})
     record: Dict[str, Any] = {

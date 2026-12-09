@@ -2,11 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 
-from app.core.database import get_db
-from app.models.lost_found import Negotiation, NegotiationStatus
-from app.agents.state import NegotiationState, NegotiationPhase
-from app.workflows.negotiation_orchestrator import create_negotiation_workflow
-from app.schemas.negotiation import NegotiationCreate, NegotiationResponse
+from backend.app.core.database import get_db
+from backend.app.models.lost_found import Negotiation, NegotiationStatus
+from backend.app.agents.state import NegotiationState, NegotiationPhase
+from backend.app.workflows.negotiation_orchestrator import create_negotiation_workflow
+from backend.app.schemas.negotiation import NegotiationCreate, NegotiationResponse
 
 router = APIRouter()
 

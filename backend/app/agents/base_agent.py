@@ -4,11 +4,11 @@ from langgraph.graph import StateGraph, END
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
-from app.agents.state import (
+from backend.app.agents.state import (
     NegotiationState, AgentRole, AgentMessage, MessageType,
     NegotiationPhase, OwnershipProof, CustodyTerms, LogisticsTerms
 )
-from app.core.config import settings
+from backend.app.core.config import settings
 
 
 class BaseAgent(ABC):

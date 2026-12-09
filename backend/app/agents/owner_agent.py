@@ -2,12 +2,12 @@ from typing import Dict, Any, List, Optional
 from datetime import datetime
 from pydantic import BaseModel
 
-from app.agents.base_agent import BaseAgent
-from app.agents.state import (
+from backend.app.agents.base_agent import BaseAgent
+from backend.app.agents.state import (
     AgentRole, NegotiationPhase, MessageType, AgentMessage,
     OwnershipProof, NegotiationState
 )
-from app.core.config import settings
+from backend.app.core.config import settings
 
 
 class OwnershipVerificationRequest(BaseModel):
